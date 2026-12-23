@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Seoul Bike versi 3D</title>
+<meta name="claude:search" content="Halaman interaktif 3D tentang clustering penyewaan sepeda Seoul. Huruf balon SEOUL BIKE berdiri di padang rumput, pesepeda mengelilinginya, dan cuacanya bisa diganti menjadi hangat, hujan, salju, atau senja. Di bawahnya ada dataset, preprocessing, model K-Means, HAC, dan DBSCAN yang parameternya bisa diubah, perbandingan metrik, simulasi data baru lewat formulir atau CSV, dan pengujian.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+<canvas id="dunia" aria-label="Padang rumput 3D dengan huruf balon SEOUL BIKE dan pesepeda"></canvas>
+<nav aria-label="Utama"><a class="m" href="#awal">Seoul Bike</a><a href="#dataset">Dataset</a><a href="#prep">Preprocessing</a><a href="#model">Model</a><a href="#banding">Perbandingan</a><a href="#testing">Testing</a><a class="c" href="#simulasi">Simulasi data baru</a></nav>
+<header id="awal">
+<h1>Seoul<br>Bike</h1>
+<div class="cuaca" id="cuaca" role="group" aria-label="Pilih cuaca"></div>
+<div class="papan panel" id="papan" aria-live="polite"></div>
+</header>
+
+<main>
+<section class="band" id="dataset"><div class="isi">
+<div class="kepala"><h2>Satu tahun bersepeda, dicatat setiap jam</h2><p>Pakai dataset bawaan atau unggah CSV sendiri dengan kolom yang sama. File di bagian ini dihitung di browser dan tidak dikirim ke server.</p></div>
+<div class="baris"><div class="tab" id="sumber" role="group" aria-label="Sumber data"></div><label class="unggah">Unggah CSV pengganti<input type="file" id="fdata" accept=".csv,text/csv"></label><div class="tab"><button id="contohdata">Unduh contoh format</button></div></div>
+<p>Kolom wajib: Rented Bike Count, Temperature, dan Humidity. Kolom Functioning Day boleh tidak ada. Minimal 50 baris, maksimal 10.000 baris dan 10 MB.</p>
+<p class="info" id="pesandata" role="status"></p>
+<div class="bantal"><h3 id="judulpratinjau"></h3><div class="angka" id="angkadata"></div><div class="scroll tinggi" id="pratinjau" tabindex="0"></div><p id="kosongdata"></p></div>
+<div class="bantal"><div class="baris"><h3>Distribusi data</h3><label class="isian" style="flex:0 1 260px"><select id="fdist" aria-label="Fitur untuk distribusi"></select></label></div><div class="dua"><div class="gr" id="ghist"></div><div class="gr" id="gjam"></div></div></div>
+</div></section>
+<section class="band" id="prep"><div class="isi">
+<div class="kepala"><h2>Preprocessing yang sama untuk ketiga metode</h2><p>Pengaturan di sini langsung berlaku untuk K-Means, HAC, dan DBSCAN sekaligus.</p></div>
+<div class="dua"><form class="bantal" id="fprep"><h3>Pengaturan</h3><label class="cek"><input type="checkbox" id="ptutup">Hapus data saat layanan tutup</label><label class="cek"><input type="checkbox" id="pnol">Hapus data dengan kelembapan 0%</label><p style="font-weight:650">Fitur untuk clustering, 2 sampai 6</p><div class="cekcek" id="pfitur"></div><button class="gas">Terapkan preprocessing</button><p class="info" id="pesanprep" role="status"></p></form>
+<div class="saring" id="saring"></div></div>
+<div class="bantal"><h3>Hasil StandardScaler</h3><p>Tanpa penyamaan skala, jumlah sewa yang ribuan akan mendominasi suhu dan kelembapan. Setelahnya, rata-rata setiap fitur menjadi 0 dan standar deviasinya 1.</p><div class="scroll" id="tskala"></div><div class="dua"><div><b>Sebelum scaling, 5 baris pertama</b><div class="scroll" id="tseb"></div></div><div><b>Setelah scaling, 5 baris pertama</b><div class="scroll" id="tses"></div></div></div></div>
+</div></section>
+<section class="band" id="simulasi"><div class="isi">
+<div class="kepala"><h2>Kalau cuacanya begini, masuk kelompok mana?</h2><p>Bagian ini selalu memakai scaler dan model eksperimen asli. Data barumu dikirim ke server Flask untuk ditentukan clusternya, tetapi tidak disimpan dan tidak ikut melatih model.</p></div>
+<div class="tab" id="cara" role="group" aria-label="Cara memasukkan data"><button data-v="manual" aria-pressed="true">Input manual</button><button data-v="csv" aria-pressed="false">Upload CSV atau Excel</button></div>
+<div class="cekcek" id="algo" role="group" aria-label="Algoritma yang dijalankan"></div>
+<div id="smanual" class="isi" style="width:100%"><div class="dua"><div class="bantal atur">
+<label class="geser" for="g0">Jumlah sewa per jam<output id="o0" for="g0"></output><input type="range" id="g0" min="0" max="3600" step="20" value="500"></label>
+<label class="geser" for="g1">Suhu<output id="o1" for="g1"></output><input type="range" id="g1" min="-20" max="42" step="0.5" value="20"></label>
+<label class="geser" for="g2">Kelembapan<output id="o2" for="g2"></output><input type="range" id="g2" min="1" max="100" step="1" value="55"></label>
+<div class="tab" id="contoh"><button data-v="500,20,55">Sejuk, 500 sewa</button><button data-v="3200,25,45">Hangat, 3.200 sewa</button><button data-v="260,-5,36">Dingin, 260 sewa</button><button data-v="3500,-10,95">Beku, 3.500 sewa</button></div>
+</div><div class="hasil" id="hasil" aria-live="polite"></div></div>
+<p class="info" id="vonis" role="status"></p>
+<div class="bantal"><div class="baris"><h3>Posisi datamu</h3><div class="tab" id="tposisi" role="group" aria-label="Metode pada grafik"></div></div><div class="dua"><canvas class="sb k" id="kp1" aria-label="Posisi terhadap suhu"></canvas><canvas class="sb k" id="kp2" aria-label="Posisi terhadap kelembapan"></canvas></div><p id="urai"></p></div>
+<button class="gas" id="lihat">Lihat cuaca ini di dunia 3D</button></div>
+<div id="scsv" class="isi kosong" style="width:100%"><div class="bantal"><h3>Uji banyak data sekaligus</h3><p>Kolom wajib: Rented Bike Count, Temperature, dan Humidity. Kolom lain boleh ada. Maksimal 10.000 baris dan 10 MB. Baris kosong, tidak valid, berkelembapan 0%, atau saat layanan tutup akan dilewati dengan keterangan.</p><div class="baris"><label class="unggah" style="background:var(--kuning)">Pilih file CSV atau Excel<input type="file" id="fsim" accept=".csv,.xlsx,text/csv"></label><div class="tab"><button id="cobacontoh">Coba data contoh</button><button id="unduhcontoh">Unduh contoh CSV</button></div></div><p class="info" id="pesansim" role="status"></p></div><div id="hsim" class="isi" style="width:100%"></div></div>
+</div></section>
+<section class="band" id="model"><div class="isi">
+<div class="kepala"><h2 id="jmodel"></h2><p id="kmodel"></p></div>
+<div class="tab" id="metode" role="group" aria-label="Metode"></div>
+<form class="bantal" id="fpar"><div class="baris" id="ipar" style="align-items:end"></div><p class="info" id="pesanpar" role="status"></p></form>
+<div class="angka" id="amodel"></div>
+<div class="duo"><div class="bantal"><div class="dua"><label class="isian">Sumbu X<select id="sx"></select></label><label class="isian">Sumbu Y<select id="sy"></select></label></div><canvas class="sb" id="kanvas" aria-label="Grafik sebaran cluster"></canvas><p id="tip" style="min-height:52px;font-size:15px"></p></div><div class="kl" id="kl"></div></div>
+<p>Rata-rata memakai skala asli. Nomor cluster hanya identitas, bukan urutan terbaik atau terburuk. Klik sebuah cluster untuk menyorot anggotanya.</p>
+<div class="tab"><button id="unduhmodel">Unduh hasil clustering (CSV)</button></div>
+<div class="bantal" id="lanjut"></div>
+</div></section>
+<section class="band" id="banding"><div class="isi">
+<div class="kepala"><h2 id="jbanding">K-Means unggul dari HAC pada ketiga metrik</h2><p>Batang DBSCAN diarsir karena dihitung setelah noise dikeluarkan, jadi tidak bisa dibandingkan langsung.</p></div>
+<div class="tab" id="tbanding" role="group" aria-label="Pengaturan yang dibandingkan"><button data-v="asli" aria-pressed="true">Eksperimen asli</button><button data-v="kini" aria-pressed="false">Pengaturan saat ini</button></div>
+<p class="info" id="pesanbanding" role="status"></p>
+<div class="met" id="met"></div><div class="bantal"><div class="scroll" id="tmetrik"></div></div>
+<h3>Komposisi cluster dan noise</h3><div class="kom" id="kom"></div>
+<div id="aslisaja" class="isi" style="width:100%"><div class="bantal"><h3>Kelebihan dan kekurangan</h3><div class="scroll" id="tkk"></div></div>
+<div class="kes"><div style="--b:var(--biru)"><h3>K-Means untuk segmentasi umum</h3><p>Dibandingkan HAC Ward, Silhouette dan CHI-nya lebih tinggi dan DBI-nya lebih rendah. Keduanya memakai data dan jumlah cluster yang sama.</p></div><div style="--b:var(--puncak)"><h3>DBSCAN untuk kondisi tidak biasa</h3><p>Silhouette-nya tinggi, tetapi 98,54% data ada di satu cluster dan DBCV-nya -0,342. Karena itu DBSCAN tidak dinyatakan menang.</p></div></div></div>
+</div></section>
+<section class="band" id="testing"><div class="isi">
+<div class="kepala"><h2>Cocok tidak dengan notebook?</h2><p>HAC dan DBSCAN dilatih ulang penuh di browser. K-Means ditentukan ulang dari centroid hasil scikit-learn, karena titik awal acak Python tidak bisa ditiru persis. Hasilnya dibandingkan dengan output notebook.</p></div>
+<button class="gas" id="verif">Jalankan verifikasi</button><p class="info" id="pesanverif" role="status"></p><div class="bantal kosong" id="bverif"><div class="scroll tinggi" id="tverif" tabindex="0"></div></div>
+<div class="kepala"><h3>Uji satu data dengan pengaturan saat ini</h3><p>Berbeda dari simulasi, bagian ini mengikuti dataset, preprocessing, dan parameter yang sedang kamu pilih.</p></div>
+<div class="dua"><form class="bantal" id="fuji"><label class="isian">Model<select id="umodel"><option>K-Means</option><option>HAC</option><option>DBSCAN</option></select></label><label class="isian">Jumlah sewa per jam<input type="number" id="u0" min="0" max="10000" step="1" value="1200"></label><label class="isian">Suhu (°C)<input type="number" id="u1" min="-40" max="50" step="0.1" value="22"></label><label class="isian">Kelembapan (%)<input type="number" id="u2" min="1" max="100" step="1" value="50"></label><button class="gas">Tentukan cluster</button></form><div class="bantal" id="huji" aria-live="polite"><p>Isi datanya, lalu tekan Tentukan cluster.</p></div></div>
+</div></section>
+<section class="band" id="batas"><div class="isi">
+<div class="kepala"><h2>Yang tidak dibuktikan hasil ini</h2></div>
+<div class="kar"><div><h3>Bukan sebab akibat</h3><p>Sewa tinggi cenderung muncul bersama udara hangat. Itu belum membuktikan suhu sebagai penyebabnya.</p></div><div><h3>Bukan ramalan</h3><p>Data baru hanya ditempatkan ke kelompok yang mirip. Aplikasi ini tidak memperkirakan jumlah sewa besok.</p></div><div><h3>Batasnya berdekatan</h3><p>Silhouette K-Means 0,377, jadi jam di dekat batas bisa pindah kelompok karena perubahan kecil.</p></div><div><h3>Satu kota, satu tahun</h3><p>Pola Seoul 2017 sampai 2018 belum tentu berlaku di kota atau tahun lain.</p></div></div>
+</div></section>
+</main>
+<div id="beda" role="status" hidden><span id="tbeda"></span><button id="kembali">Kembalikan ke asli</button></div>
+<footer id="akhir"><h2>Hangat, ramai. Dingin, sepi.</h2><div class="kaki panel">Tugas Besar Ilmu Data Lanjut. K-Means oleh Shafiyurahman Aljundi (707012400050), HAC oleh Alvino Louis Kurniawan (707012400119), DBSCAN oleh Bagas Rahmadani (707012400055). Data: UCI Machine Learning Repository.</div></footer>
+<script src="{{ url_for('static', filename='js/three.js') }}"></script>
+<script src="{{ url_for('static', filename='js/mesin.js') }}"></script>
+<script src="{{ url_for('static', filename='js/dunia3d.js') }}"></script>
+<script src="{{ url_for('static', filename='js/aplikasi.js') }}"></script>
+</body>
+</html>

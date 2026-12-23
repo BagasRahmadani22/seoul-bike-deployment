@@ -1,0 +1,25 @@
+{
+  "features": [
+    "Rented Bike Count",
+    "Temperature(°C)",
+    "Humidity(%)"
+  ],
+  "jumlah_data": 8448,
+  "parameter": {
+    "kmeans": {
+      "n_clusters": 3,
+      "random_state": 42,
+      "n_init": 10
+    },
+    "agglo": {
+      "n_clusters": 3,
+      "linkage": "ward"
+    },
+    "dbscan": {
+      "eps": 0.38,
+      "min_samples": 10
+    }
+  },
+  "python": "3.13.18",
+  "scikit_learn": "1.9.1"
+}

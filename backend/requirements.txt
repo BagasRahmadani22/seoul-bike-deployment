@@ -1,0 +1,6 @@
+flask
+gunicorn
+scikit-learn>=1.5
+pandas>=2.2
+joblib
+openpyxl
